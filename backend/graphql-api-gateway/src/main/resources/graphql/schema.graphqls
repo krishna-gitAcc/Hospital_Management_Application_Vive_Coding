@@ -1,0 +1,88 @@
+type Query {
+    patient(id: ID!): Patient
+    patients: [Patient]
+    doctor(id: ID!): Doctor
+    doctors(specialization: String): [Doctor]
+    appointment(id: ID!): Appointment
+    appointments(patientId: ID, doctorId: ID): [Appointment]
+}
+
+type Mutation {
+    createPatient(input: PatientInput!): Patient
+    createAppointment(input: AppointmentInput!): Appointment
+    updateAppointmentStatus(id: ID!, status: AppointmentStatus!): Appointment
+}
+
+type Patient {
+    id: ID!
+    userId: ID!
+    name: String!
+    age: Int
+    gender: Gender
+    contact: String
+    address: String
+    dateOfBirth: String
+    bloodGroup: String
+    medicalHistory: String
+}
+
+type Doctor {
+    id: ID!
+    userId: ID!
+    name: String!
+    specialization: String!
+    contact: String
+    qualification: String
+    experience: Int
+    availableFrom: String
+    availableTo: String
+    availableDays: [String]
+    consultationFee: Float
+}
+
+type Appointment {
+    id: ID!
+    patientId: ID!
+    doctorId: ID!
+    appointmentDate: String!
+    status: AppointmentStatus!
+    reason: String
+    notes: String
+    bookedBy: ID!
+}
+
+enum Gender {
+    MALE
+    FEMALE
+    OTHER
+}
+
+enum AppointmentStatus {
+    BOOKED
+    CONFIRMED
+    CANCELLED
+    COMPLETED
+    RESCHEDULED
+}
+
+input PatientInput {
+    userId: ID!
+    name: String!
+    age: Int
+    gender: Gender
+    contact: String
+    address: String
+    dateOfBirth: String
+    bloodGroup: String
+    medicalHistory: String
+}
+
+input AppointmentInput {
+    patientId: ID!
+    doctorId: ID!
+    appointmentDate: String!
+    reason: String
+    notes: String
+    bookedBy: ID!
+}
+

@@ -1,0 +1,40 @@
+# Multi-stage build for Spring Boot services
+# Usage: docker build -f Dockerfile.backend -t service-name --build-arg SERVICE_PATH=backend/auth-service .
+
+FROM maven:3.8.7-eclipse-temurin-17 AS build
+
+ARG SERVICE_PATH
+WORKDIR /app
+
+# Copy pom files
+COPY backend/common-libs/pom.xml ./backend/common-libs/
+COPY ${SERVICE_PATH}/pom.xml ./${SERVICE_PATH}/
+
+# Download dependencies
+RUN mvn -f backend/common-libs/pom.xml dependency:go-offline || true
+RUN mvn -f ${SERVICE_PATH}/pom.xml dependency:go-offline || true
+
+# Build common-libs first
+COPY backend/common-libs ./backend/common-libs
+RUN mvn -f backend/common-libs/pom.xml clean install -DskipTests
+
+# Build service
+COPY ${SERVICE_PATH} ./${SERVICE_PATH}
+RUN mvn -f ${SERVICE_PATH}/pom.xml clean package -DskipTests
+
+# Runtime stage
+FROM eclipse-temurin:17-jre-alpine
+
+WORKDIR /app
+
+# Copy jar file
+COPY --from=build /app/${SERVICE_PATH}/target/*.jar app.jar
+
+# Create non-root user
+RUN addgroup -S spring && adduser -S spring -G spring
+USER spring:spring
+
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
